@@ -9,7 +9,7 @@
 # Targets: xblick-k4abt (the tracker), test_k4a_body_tracking (no camera needed; ctest). Installs the library as
 # the CMake package xblick_k4abt (xblick_k4abt::xblick_k4abt), for programs that embed the tracker.
 cmake_minimum_required(VERSION 3.22)
-project(xblick_k4abt VERSION 0.4.0 LANGUAGES CXX)
+project(xblick_k4abt VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,7 +23,7 @@ set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 
 # Durchblick's 0.5 line from 0.5.5 (its CMake package accepts its own minor version only, so 0.5.5 means 0.5.5 or a
 # later 0.5.x; 0.5.5 brings xblick::cache_dir for the TensorRT engine cache): Options, Parameters, diagnostics
-find_package(xblick 0.5.5 REQUIRED)
+find_package(xblick 0.6 REQUIRED)
 # libk4a for the SDK's types and its calibration functions; the tracker opens no device and needs neither the depth
 # engine nor k4arecord
 find_package(k4a 1.4 REQUIRED)

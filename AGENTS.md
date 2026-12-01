@@ -1,8 +1,10 @@
 # AGENTS.md
 
 Azure Kinect body tracking as a Durchblick node: `xblick-k4abt` reads `<base>/depth`, `<base>/ir` and the calibration
-record `<base>/k4a_calibration` of an `xblick-azure-kinect` node (github.com/xblick/xblick-azure-kinect) and publishes
-`<base>/bodies`. C++20, plain CMake project `xblick_k4abt`, installs the CMake package `xblick_k4abt` for programs
+record `xblick/<domain>/<base>/k4a_calibration` of an `xblick-azure-kinect` node
+(github.com/xblick/xblick-azure-kinect) and publishes
+`xblick/<domain>/<base>/bodies`. C++20, plain CMake project `xblick_k4abt`, installs the CMake package `xblick_k4abt`
+for programs
 that embed the tracker. Human documentation: `README.md`, then `docs/` (options, performance, design, build).
 Transport-wide traps (Zenoh sessions and routers, rings, hanging tests): `AGENTS.md` of the core repository
 (github.com/xblick/xblick). Style of all documentation: the core's `docs/project/writing-docs.md`.

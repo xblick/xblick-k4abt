@@ -19,10 +19,11 @@ The tracker uses the base name of the camera node. The default base is `cam/azur
 
 | Topic | Type | Content |
 | --- | --- | --- |
-| `<base>/bodies` | JSON | The tracked bodies of one depth frame: the SDK's 32 joints, positions in mm in the depth camera's frame. |
-| `<base>/diagnostics` | `diagnostic_msgs/DiagnosticArray` | The status `body_tracking`, beside the camera's: rates, latency, settings, about once a second. |
+| `xblick/<domain>/<base>/bodies` | JSON | The tracked bodies of one depth frame: the SDK's 32 joints, positions in mm in the depth camera's frame. |
+| `/diagnostics` | `diagnostic_msgs/DiagnosticArray` | The status `body_tracking`, beside the camera's: rates, latency, settings, about once a second. |
 
-It reads `<base>/depth`, `<base>/ir` and the calibration record on the queryable `<base>/k4a_calibration`.
+It reads `<base>/depth`, `<base>/ir` and the calibration record on the queryable
+`xblick/<domain>/<base>/k4a_calibration`.
 [docs/design.md](docs/design.md#results) describes the JSON of a result and its stamp.
 
 ## Requirements
@@ -31,7 +32,7 @@ It reads `<base>/depth`, `<base>/ir` and the calibration record on the queryable
 | --- | --- |
 | Linux on x86-64 | everything |
 | CMake 3.24 or newer, Ninja, a C++20 compiler | the build |
-| Durchblick 0.5.5 or a later 0.5, C++ package | everything |
+| Durchblick 0.6, C++ package | everything |
 | zenoh-c and zenoh-cpp 1.10 | everything |
 | Azure Kinect Sensor SDK 1.4 (`libk4a`) with the depth engine; the tracker never calls the depth engine, `libk4a` looks for it when it loads and otherwise logs error lines | the SDK's types and calibration functions |
 | Azure Kinect Body Tracking SDK 1.1 with its model `dnn_model_2_0_op11.onnx` | everything |

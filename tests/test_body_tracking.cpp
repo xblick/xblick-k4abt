@@ -1,8 +1,9 @@
 // Body tracking decoupled from the camera, without a camera: a stand-in for xblick-azure-kinect publishes depth and IR
 // of a rendered mannequin (capsules and a sphere, A-pose, 2.8 m in front of a wall, on a floor) as the camera node does
 // (<base>/depth 16UC1, <base>/ir mono16, one stamp per exposure, the calibration record on the queryable
-// <base>/k4a_calibration), the tracker in this process takes depth and IR over Durchblick and the calibration from
-// that record, and its results arrive on <base>/bodies. Tested: the
+// xblick/<domain>/<base>/k4a_calibration), the tracker in this process takes depth and IR over Durchblick and the
+// calibration from
+// that record, and its results arrive on xblick/<domain>/<base>/bodies. Tested: the
 // path (calibration record -> tracker, depth + IR paired by stamp -> capture -> tracker -> result with the frames'
 // stamp) and that the tracker finds the mannequin where the SDK's own processing finds it. A tracker that fails
 // silently (the SDK's CUDA 11 on a GPU it has no kernels for) delivers frames without bodies and fails here.
@@ -37,6 +38,7 @@
 #include "body_tracking.hpp"
 #include "calibration.hpp"
 #include "xblick/camera.hpp"
+#include "xblick/ros.hpp"
 
 namespace
 {
@@ -158,7 +160,7 @@ namespace
     }
 
     // The camera node's side of what the tracker reads (xblick-azure-kinect's node.cpp): depth and IR of one exposure
-    // with one stamp, depth with the RVL codec, and the calibration record on <base>/k4a_calibration.
+    // with one stamp, depth with the RVL codec, and the calibration record on xblick/<domain>/<base>/k4a_calibration.
     class FakeCamera
     {
     public:
@@ -166,8 +168,9 @@ namespace
             : depth_(session, base + "/depth", options("16UC1", record)),
               ir_(session, base + "/ir", options("mono16", record)),
               calibration_(session.declare_queryable(
-                  zenoh::KeyExpr(base + "/k4a_calibration"),
-                  [key = base + "/k4a_calibration", answer = record.to_json()](const zenoh::Query& query) {
+                  zenoh::KeyExpr(ros::own_key(session, base + "/k4a_calibration")),
+                  [key = ros::own_key(session, base + "/k4a_calibration"),
+                   answer = record.to_json()](const zenoh::Query& query) {
                       query.reply(zenoh::KeyExpr(key), answer);
                   },
                   zenoh::closures::none))
@@ -272,7 +275,7 @@ int main(int argc, char** argv)
         std::vector<std::string> attachments;  // each sample's (protocol.hpp): publish_ns against the result's stamp
         std::mutex mutex;
         auto listener = camera_side.declare_subscriber(
-            zenoh::KeyExpr(base + "/bodies"),
+            zenoh::KeyExpr(ros::own_key(camera_side, base + "/bodies")),
             [&](const zenoh::Sample& sample) {
                 std::lock_guard lock(mutex);
                 messages.push_back(sample.get_payload().as_string());
@@ -364,7 +367,7 @@ int main(int argc, char** argv)
                      (unsigned long long)s.pairs, (unsigned long long)s.unpaired, (unsigned long long)s.enqueued,
                      (unsigned long long)s.queue_full, (unsigned long long)s.results);
         std::lock_guard lock(mutex);
-        expect(messages.size() >= kResults, "results arrive on <base>/bodies");
+        expect(messages.size() >= kResults, "results arrive on xblick/<domain>/<base>/bodies");
         {
             // every result carries the attachment, sent after its capture: publish_ns >= the depth frame's stamp
             std::size_t sent_after = 0;
@@ -411,7 +414,7 @@ int main(int argc, char** argv)
                        (same->bodies.empty() or
                         same->bodies[0].joints[0].position_mm[2] ==
                             m.at("bodies")[0].at("joints").at(kJointNames[0]).at("position_mm")[2].get<float>()),
-                   "on_result gets the result that went out on <base>/bodies");
+                   "on_result gets the result that went out on xblick/<domain>/<base>/bodies");
             if (m.at("bodies").size() == 1)
             {
                 const nlohmann::json& joints = m.at("bodies")[0].at("joints");

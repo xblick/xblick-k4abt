@@ -5,7 +5,7 @@
 
 include(CMakeFindDependencyMacro)
 set(xblick_k4abt_ONNXRUNTIME_COMPAT @XBLICK_K4ABT_COMPAT@)
-find_dependency(xblick 0.5.5)
+find_dependency(xblick 0.6)
 find_dependency(k4a 1.4)
 find_dependency(k4abt 1.1)
 find_dependency(nlohmann_json 3)

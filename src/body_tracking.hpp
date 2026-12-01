@@ -4,10 +4,11 @@
 // memory on the camera's host), paired by their common stamp, and the calibration as the node's calibration record
 // (k4a_calibration_get_from_raw rebuilds exactly the device's calibration).
 //
-// Results go out as JSON on <base>/bodies (model K4ABT_BODY_32, the SDK's 32 joints, positions in mm and orientations
+// Results go out as JSON on xblick/<domain>/<base>/bodies (model K4ABT_BODY_32, the SDK's 32 joints, positions in mm
+// and orientations
 // in the depth camera's frame):
 //
-//   {"v": 1, "model": "K4ABT_BODY_32", "stamp_ns": ..., "frame_id": "AzureKinectDepthCamera", "latency_ms": ...,
+//   {"v": 1, "model": "K4ABT_BODY_32", "stamp_ns": ..., "frame_id": "armar6_azurekinect_depth", "latency_ms": ...,
 //    "bodies": [{"id": 1, "joints": {"Pelvis": {"position_mm": [x, y, z], "orientation_wxyz": [w, x, y, z],
 //                                               "confidence": 2}, ...}}]}
 //
@@ -90,7 +91,8 @@ namespace xblick::k4a_node
         std::string tensorrt_cache;
         BodyTrackingSettings settings;  // at the start
         std::chrono::milliseconds calibration_timeout{10000};
-        // called with every result, in the results thread, after it went out on <base>/bodies; what it throws stops
+        // called with every result, in the results thread, after it went out on xblick/<domain>/<base>/bodies; what it
+        // throws stops
         // the tracking (the next step() throws it)
         std::function<void(const BodyResult&)> on_result;
     };

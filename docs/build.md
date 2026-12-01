@@ -8,7 +8,7 @@ CMake options and the test.
 | Dependency | Needed for |
 | --- | --- |
 | CMake 3.24 or newer (Durchblick needs it), Ninja, a C++20 compiler | the build |
-| Durchblick's C++ package (`find_package(xblick 0.5.5)`), version 0.5.5 or a later 0.5 | everything |
+| Durchblick's C++ package (`find_package(xblick 0.6)`), a 0.6 version | everything |
 | zenoh-c and zenoh-cpp 1.10 | everything |
 | Azure Kinect Sensor SDK 1.4 (`find_package(k4a)`) | the SDK's types and calibration functions |
 | Body Tracking SDK 1.1 (`find_package(k4abt)`) | everything |
@@ -46,7 +46,7 @@ The script downloads these files. It checks each one against its sha256 and stop
 | zenoh-c, standalone build | 1.10.1 | github.com/eclipse-zenoh/zenoh-c, release | EPL 2.0 or Apache 2.0 |
 | zenoh-cpp, source | 1.10.1 | github.com/eclipse-zenoh/zenoh-cpp, tag | EPL 2.0 or Apache 2.0 |
 | `zenohd`, the router | 1.10.1 | github.com/eclipse-zenoh/zenoh, release | EPL 2.0 or Apache 2.0 |
-| Durchblick, source | 0.5.14 | github.com/xblick/xblick, tag `v0.5.14` | Apache 2.0 |
+| Durchblick, source | 0.6 | github.com/xblick/xblick | Apache 2.0 |
 | nlohmann_json | 3.12.0 | github.com/nlohmann/json, release | MIT |
 | `libk4a1.4`, `libk4a1.4-dev`: Sensor SDK with the depth engine | 1.4.1 | packages.microsoft.com, `ubuntu/18.04/prod` | [Microsoft Software License Terms, Azure Kinect Sensor SDK](https://www.nuget.org/packages/Microsoft.Azure.Kinect.Sensor/1.4.1/License) |
 | `libk4abt1.1`, `libk4abt1.1-dev`: Body Tracking SDK with its models (1.8 GB) | 1.1.2 | packages.microsoft.com, `ubuntu/18.04/prod` | [Microsoft Software License Terms, Azure Kinect Body Tracking SDK](https://www.nuget.org/packages/Microsoft.Azure.Kinect.BodyTracking/1.1.2/License) |
@@ -124,7 +124,7 @@ The test needs no camera.
 
 | Test | What it checks |
 | --- | --- |
-| `body_tracking` | A stand-in for the camera node publishes depth and IR of a rendered mannequin and the calibration record, as `xblick-azure-kinect` does. The tracker receives them over Zenoh. The test checks the results on `<base>/bodies` and their attachments, compares the joints with the SDK's own processing, and checks the settings while the tracker runs (off, masks, rate limit) and the diagnostics. |
+| `body_tracking` | A stand-in for the camera node publishes depth and IR of a rendered mannequin and the calibration record, as `xblick-azure-kinect` does. The tracker receives them over Zenoh. The test checks the results on `xblick/<domain>/<base>/bodies` and their attachments, compares the joints with the SDK's own processing, and checks the settings while the tracker runs (off, masks, rate limit) and the diagnostics. |
 
 The test needs the SDK's full model `dnn_model_2_0_op11.onnx`. The lite model finds nothing in the rendered
 mannequin.

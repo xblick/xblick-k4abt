@@ -25,6 +25,7 @@
 #include "xblick/camera.hpp"
 #include "xblick/paths.hpp"
 #include "xblick/protocol.hpp"
+#include "xblick/ros.hpp"
 
 // ONNX Runtime's entry point (onnxruntime_c_api.h), from the library libk4abt runs on: the SDK's own 1.10 or a
 // current one behind src/onnxruntime_compat.cpp. OrtApiBase is {GetApi, GetVersionString} in every version.
@@ -55,14 +56,15 @@ namespace xblick::k4a_node
         constexpr const char* kIr = "ir";
         constexpr const char* kCalibration = "k4a_calibration";
 
-        // The calibration record of the node publishing below `base` (its <base>/k4a_calibration), as
-        // xblick-azure-kinect's query_calibration. Throws if no node or several answer within the timeout.
+        // The calibration record of the node publishing below `base` (its xblick/<domain>/<base>/k4a_calibration),
+        // as xblick-azure-kinect's query_calibration. Throws if no node or several answer within the timeout.
         CalibrationRecord query_calibration(zenoh::Session& session, const std::string& base,
                                             std::chrono::milliseconds timeout)
         {
             // asked again until an answer comes: right after a session connects, the node's queryable may not be
             // known to it yet, and a query then ends at once without answers
-            const std::string key = check_name(base) + "/" + kCalibration;
+            // xblick-azure-kinect's record on a key of ours below the ROS domain (xblick 0.6)
+            const std::string key = ros::own_key(session, check_name(base) + "/" + kCalibration);
             const auto deadline = std::chrono::steady_clock::now() + timeout;
             std::vector<std::string> records;
             while (records.empty() and std::chrono::steady_clock::now() < deadline)
@@ -224,7 +226,7 @@ namespace xblick::k4a_node
         BodyTrackingSettings settings;  // guarded by mutex: set() writes it from other threads
         std::chrono::steady_clock::time_point last_enqueued{};
         std::optional<zenoh::Publisher> bodies;
-        std::int64_t bodies_seq = 0;  // the attachment's seq of <base>/bodies (protocol.hpp)
+        std::int64_t bodies_seq = 0;  // the attachment's seq of xblick/<domain>/<base>/bodies
         std::unique_ptr<DiagnosticsPublisher> diagnostics;
         std::chrono::steady_clock::time_point reported;
         BodyTrackingStats reported_stats;
@@ -482,7 +484,8 @@ namespace xblick::k4a_node
         {
             m.subscribe();
         }
-        m.bodies = session.declare_publisher(zenoh::KeyExpr(m.base + "/" + kBodies));
+        // JSON on a key of ours below the ROS domain: xblick/<domain>/<base>/bodies (xblick 0.6)
+        m.bodies = session.declare_publisher(zenoh::KeyExpr(ros::own_key(session, m.base + "/" + kBodies)));
         m.diagnostics = std::make_unique<DiagnosticsPublisher>(session, m.base);
         m.reported = std::chrono::steady_clock::now();
         m.results = std::thread([&m] { m.take_results(); });
@@ -624,8 +627,11 @@ namespace xblick::k4a_node
         const double latency = results ? (a.latency_ms - b.latency_ms) / double(results) : 0.0;
         DiagnosticStatus status;
         status.name = "body_tracking";
-        status.hardware_id = m.record.serial;
-        status.values = {{"enabled", settings.enabled ? "1" : "0"},
+        // xblick 0.6: hardware_id stays empty, so that the publisher puts the camera there (readers of /diagnostics
+        // select a camera by it); the serial is a value. TODO(David): 0.5 had the serial as hardware_id.
+        status.hardware_id.clear();
+        status.values = {{"serial", m.record.serial},
+                         {"enabled", settings.enabled ? "1" : "0"},
                          {"processing", m.o.processing},
                          {"pairs/s", number(double(a.pairs - b.pairs) / seconds)},
                          {"results/s", number(double(results) / seconds)},

@@ -4,6 +4,15 @@
 [xblick-azure-kinect](https://github.com/xblick/xblick-azure-kinect); those entries are that repository's. Versions
 before 0.3.0 are described in the git history only.*
 
+* **0.5.0** (prepared, not released) Durchblick 0.6 (`find_package(xblick 0.6)`).
+
+  Every topic is in the format of ROS 2 Lyrical on `rmw_zenoh`, and a node of 0.6 exchanges no data with programs
+  of 0.5. The bodies stay JSON, now on a key of ours below the ROS domain: `xblick/<domain>/<base>/bodies` (was
+  `<base>/bodies`), in the depth camera's frame as before. The calibration record is read from
+  `xblick/<domain>/<base>/k4a_calibration` (xblick-azure-kinect 0.5.0). The status goes to `/diagnostics` with the
+  camera as its `hardware_id` and the serial number as the value `serial` (was the serial as `hardware_id`). Readers
+  of the bodies (xblick-armarx's BodyWriter, Durchblick's Rerun bridge) must read the new key.
+
 * **0.4.0** The tracker has a repository of its own, split out of xblick-azure-kinect 0.3.5 with the history of its
   files. The program `xblick-k4abt`, its topics, options and parameters, the calibration record (version 2) and the
   TensorRT engine cache `~/.cache/xblick/k4abt` are unchanged. It works with camera nodes of xblick-azure-kinect 0.3
