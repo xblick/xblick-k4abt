@@ -4,7 +4,7 @@
 [xblick-azure-kinect](https://github.com/xblick/xblick-azure-kinect); those entries are that repository's. Versions
 before 0.3.0 are described in the git history only.*
 
-* **0.5.0** (prepared, not released) Durchblick 0.6 (`find_package(xblick 0.6)`).
+* **0.5.0** (2026-12-10) Durchblick 0.6 (`find_package(xblick 0.6)`).
 
   Every topic is in the format of ROS 2 Lyrical on `rmw_zenoh`, and a node of 0.6 exchanges no data with programs
   of 0.5. The bodies stay JSON, now on a key of ours below the ROS domain: `xblick/<domain>/<base>/bodies` (was

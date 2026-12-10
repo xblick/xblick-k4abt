@@ -21,8 +21,8 @@ endif()
 set(CMAKE_INSTALL_RPATH "$ORIGIN/../lib")
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 
-# Durchblick's 0.5 line from 0.5.5 (its CMake package accepts its own minor version only, so 0.5.5 means 0.5.5 or a
-# later 0.5.x; 0.5.5 brings xblick::cache_dir for the TensorRT engine cache): Options, Parameters, diagnostics
+# Durchblick's 0.6 line (its CMake package accepts its own minor version only): Options, Parameters, diagnostics,
+# xblick::cache_dir for the TensorRT engine cache
 find_package(xblick 0.6 REQUIRED)
 # libk4a for the SDK's types and its calibration functions; the tracker opens no device and needs neither the depth
 # engine nor k4arecord
