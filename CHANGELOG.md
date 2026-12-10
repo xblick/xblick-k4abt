@@ -11,7 +11,7 @@ before 0.3.0 are described in the git history only.*
   `<base>/bodies`), in the depth camera's frame as before. The calibration record is read from
   `xblick/<domain>/<base>/k4a_calibration` (xblick-azure-kinect 0.5.0). The status goes to `/diagnostics` with the
   camera as its `hardware_id` and the serial number as the value `serial` (was the serial as `hardware_id`). Readers
-  of the bodies (xblick-armarx's BodyWriter, Durchblick's Rerun bridge) must read the new key.
+  of the bodies (a robot's body writer, Durchblick's Rerun bridge) must read the new key.
 
 * **0.4.0** The tracker has a repository of its own, split out of xblick-azure-kinect 0.3.5 with the history of its
   files. The program `xblick-k4abt`, its topics, options and parameters, the calibration record (version 2) and the

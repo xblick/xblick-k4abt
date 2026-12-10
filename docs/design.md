@@ -45,7 +45,7 @@ installed CMake package `xblick_k4abt`. The table lists the decisions that a sim
 Each result on `xblick/<domain>/<base>/bodies` is one JSON object:
 
 ```json
-{"v": 1, "model": "K4ABT_BODY_32", "stamp_ns": 1763480000000000000, "frame_id": "armar6_azurekinect_depth",
+{"v": 1, "model": "K4ABT_BODY_32", "stamp_ns": 1763480000000000000, "frame_id": "robot_azurekinect_depth",
  "latency_ms": 11.2,
  "bodies": [{"id": 1, "joints": {"Pelvis": {"position_mm": [x, y, z], "orientation_wxyz": [w, x, y, z],
                                             "confidence": 2}, ...}}]}
